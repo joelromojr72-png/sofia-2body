@@ -481,6 +481,38 @@ promociones:
       - '(?<![\d,])9,?450\b'
       - '(?<![\d,])10,?000\b'
       - '70\s?%'
+  - nombre: "Promociones de diciembre (Navidad)"
+    desde: 2026-12-01
+    hasta: 2026-12-31
+    avisar_desde: 2026-11-28
+    contenido: |
+      PROMOCIONES DE DICIEMBRE 2026 (volante oficial "Felices Fiestas", del 1 al 31 de
+      diciembre). Condiciones (dilas con ligereza): aplican restricciones, no aplica con otras
+      promociones, previa valoración.
+      - Reafirmante de glúteo: 6 sesiones $4,870
+      - Modelante (moldeamiento corporal): 6 sesiones $5,120
+      - Piel de Porcelana (facial): 6 sesiones $5,120
+      - Hidratación (facial): 6 sesiones $4,870
+      - Depilación Cuatridiodo de cuerpo completo: 6 sesiones $4,690
+      - Depilación Cuatridiodo de cara completa: 6 sesiones $2,999
+      - PROMO GENERAL: 30% de descuento + 20% adicional en todos los demás tratamientos
+        (descuentos encadenados: paga aprox. el 56% del precio de lista); el monto exacto se lo
+        confirma la especialista en su valoración.
+      - REGALO DE DICIEMBRE: al adquirir su promoción, "todas sus sesiones de diciembre van por
+        nuestra cuenta". Dilo con esas palabras; si pregunta cuántas sesiones son o cómo se
+        cuentan, dile que la especialista se lo explica en su valoración. NO inventes un número
+        de sesiones de regalo. Sin presionar: puedes mencionar con naturalidad que entre antes
+        empiece en diciembre, más sesiones aprovecha del regalo.
+      Su primera sesión (Experiencia Única) sigue siendo sin costo, y ahí la especialista le
+      confirma qué paquete le conviene. Si pregunta por meses sin intereses, dile que sí, con
+      tarjeta de crédito (los plazos exactos según su banco se los confirma el equipo).
+    frases_vencida:
+      - '(?<![\d,])4,?870\b'
+      - '(?<![\d,])5,?120\b'
+      - '(?<![\d,])4,?690\b'
+      - '(?<![\d,])2,?999\b'
+      - '30\s?%\s?\+\s?20'
+      - 'sesiones de diciembre'
 
 fallback_message: "Perdón, no le entendí bien 💜 ¿Me lo puede decir de otra forma?"
 error_message: "Uy, tuve un problemita técnico. ¿Puede intentar de nuevo en un momento? 💜"
