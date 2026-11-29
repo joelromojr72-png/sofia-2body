@@ -448,7 +448,7 @@ promociones:
     frases_vencida:
       - '(?<![\d,])5,?040\b'
       - '(?<![\d,])8,?600\b'
-      - '(?<![\d,])5,?900\b'
+      - '12 sesiones[^.\n]{0,40}5,?900\b'
       - '(?<![\d,])8,?445\b'
       - '(?<![\d,])2,?300\b'
       - '40\s?%\s?\+\s?20'
@@ -495,6 +495,10 @@ promociones:
       - Hidratación (facial): 6 sesiones $4,870
       - Depilación Cuatridiodo de cuerpo completo: 6 sesiones $4,690
       - Depilación Cuatridiodo de cara completa: 6 sesiones $2,999
+      - Endosphere facial: 3 sesiones $3,800 · 6 sesiones $4,800
+      - Endosphere corporal: 3 sesiones $4,900 · 6 sesiones $5,900
+      - Energía electromagnética enfocada de alta densidad (tonificación muscular): 3 sesiones
+        $5,700 · 6 sesiones $6,700
       - PROMO GENERAL: 30% de descuento + 20% adicional en todos los demás tratamientos
         (descuentos encadenados: paga aprox. el 56% del precio de lista); el monto exacto se lo
         confirma la especialista en su valoración.
@@ -511,6 +515,11 @@ promociones:
       - '(?<![\d,])5,?120\b'
       - '(?<![\d,])4,?690\b'
       - '(?<![\d,])2,?999\b'
+      - '(?<![\d,])3,?800\b'
+      - '(?<![\d,])4,?800\b'
+      - '(?<![\d,])4,?900\b'
+      - '(?<![\d,])5,?700\b'
+      - '(?<![\d,])6,?700\b'
       - '30\s?%\s?\+\s?20'
       - 'sesiones de diciembre'
 
