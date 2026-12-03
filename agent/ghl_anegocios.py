@@ -85,6 +85,7 @@ def preparar(datos: dict) -> dict:
     # Con 2 suele ser la misma persona escrita distinto ("Neri"/"Nery"): ese sí sirve.
     relleno = {t for t, ks in nombres_por_tel.items() if len(ks) >= 3}
     for d in directorio.values():
+        d["tel_unico"] = len(nombres_por_tel.get(d["tel"], ())) == 1
         if d["tel"] in relleno:
             d["tel"] = ""
         if d["correo"] in CORREOS_EQUIPO or len(correos.get(d["correo"], ())) > 1:
@@ -253,6 +254,16 @@ async def _asegurar_contacto(c: httpx.AsyncClient, cl: dict, cuenta: Counter) ->
         r = await c.put(f"/contacts/{contacto['id']}", json={"email": cl["correo"]})
         if r.status_code < 400:
             cuenta["correos_agregados"] += 1
+    # Sin teléfono GHL rechaza la factura (422). Solo se llena si falta, nunca se sobrescribe, y solo
+    # con un número que nadie más use en Anegocios (dos clientas con el mismo podrían ser relleno).
+    if cl["tel"] and cl.get("tel_unico") and not contacto.get("phone"):
+        tel = "+521" + cl["tel"]
+        r = await c.put(f"/contacts/{contacto['id']}", json={"phone": tel})
+        if r.status_code < 400:
+            contacto["phone"] = tel  # para que la factura de esta misma corrida ya lo lleve
+            cuenta["telefonos_agregados"] += 1
+        else:
+            logger.warning(f"[Anegocios→GHL] no se pudo agregar teléfono a {cl['nombre']} [{r.status_code}]")
     return contacto
 
 

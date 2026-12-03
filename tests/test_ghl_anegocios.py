@@ -1,5 +1,9 @@
+import asyncio
 import unittest
+from collections import Counter
+from unittest.mock import AsyncMock, MagicMock, patch
 
+from agent import ghl_anegocios
 from agent.ghl_anegocios import items_factura, pagos_pendientes, preparar
 
 
@@ -56,6 +60,38 @@ class TestPagos(unittest.TestCase):
     def test_sobrepago_se_topa(self):
         t = {"total": 3500, "abonos": [("2026-11-01", {"card": 4000})]}
         self.assertEqual([x["monto"] for x in pagos_pendientes(t, 0)], [3500])
+
+
+class TestTelefonoFaltante(unittest.TestCase):
+    def correr(self, tel_ghl, directorio, status=200):
+        cl = preparar({"dir": directorio, "notas": {}, "abonos": []})["clientas"]["PEREZ ANA"]
+        contacto = {"id": "c1", "tags": ["anegocios"], "phone": tel_ghl}
+        c, cuenta = MagicMock(), Counter()
+        c.put = AsyncMock(return_value=MagicMock(status_code=status))
+        with patch.object(ghl_anegocios.ghl, "_buscar_contacto_tel", AsyncMock(return_value=None)), \
+             patch.object(ghl_anegocios, "_por_nombre", AsyncMock(return_value=contacto)):
+            res = asyncio.run(ghl_anegocios._asegurar_contacto(c, cl, cuenta))
+        return res, c.put, cuenta
+
+    def test_se_agrega_si_falta(self):
+        res, put, cuenta = self.correr(None, [["Perez Ana", "7710000001", ""]])
+        put.assert_awaited_once_with("/contacts/c1", json={"phone": "+5217710000001"})
+        self.assertEqual((res["phone"], cuenta["telefonos_agregados"]), ("+5217710000001", 1))
+
+    def test_no_sobrescribe(self):
+        _, put, _ = self.correr("+5217719999999", [["Perez Ana", "7710000001", ""]])
+        put.assert_not_awaited()
+
+    def test_compartido_no_se_copia(self):
+        for n in (2, 3):
+            filas = [[x, "7710000001", ""] for x in ("Perez Ana", "Lopez Eva", "Ruiz Sol")[:n]]
+            _, put, _ = self.correr(None, filas)
+            put.assert_not_awaited()
+
+    def test_rechazo_no_truena(self):
+        res, _, cuenta = self.correr(None, [["Perez Ana", "7710000001", ""]], status=400)
+        self.assertIsNone(res["phone"])
+        self.assertEqual(cuenta["telefonos_agregados"], 0)
 
 
 if __name__ == "__main__":
