@@ -21,6 +21,7 @@ from fastapi.responses import PlainTextResponse
 
 from agent import atribucion, followup
 from agent.consola import chat_pausado
+from agent.sin_sofia import ProveedorSinSofia, es_sin_sofia
 from agent.consola import router as consola_router
 from agent.brain import estado_cerebro, generar_respuesta, separar_botones
 from agent import ghl
@@ -229,7 +230,7 @@ async def lifespan(app: FastAPI):
         logger.info(f"Conexion con el proveedor: {'OK' if ok else 'ERROR'} — {detalle}")
         # Motor de seguimiento multi-día (dormido salvo FOLLOWUP_ENABLED=true).
         # Solo WhatsApp: usa plantillas de Meta, que no existen en Messenger.
-        asyncio.create_task(followup.loop_seguimiento(proveedor))
+        asyncio.create_task(followup.loop_seguimiento(ProveedorSinSofia(proveedor)))
         # Atribución: detecta ventas de clientas que llegaron por anuncio y las reporta a Meta.
         asyncio.create_task(atribucion.loop_ventas())
         # Ventas marcadas en GHL ("Paquete vendido") → Compra en Meta.
@@ -239,9 +240,9 @@ async def lifespan(app: FastAPI):
         asyncio.create_task(ghl_agenda.loop())
         # Automatizaciones de GHL por WhatsApp: pendientes de la noche (9:00) y reactivación.
         from agent import ghl_whatsapp
-        asyncio.create_task(ghl_whatsapp.loop(proveedor))
+        asyncio.create_task(ghl_whatsapp.loop(ProveedorSinSofia(proveedor)))
         # Embudo (21-nov): avisar a Meta quién agendó, rescate de faltas y reseñas de Google.
-        asyncio.create_task(automatizaciones.loop(proveedor))
+        asyncio.create_task(automatizaciones.loop(ProveedorSinSofia(proveedor)))
     else:
         logger.error(f"Proveedor de WhatsApp NO configurado: {error_configuracion}")
 
@@ -736,7 +737,7 @@ async def recuperar_pendientes(key: str = ""):
         raise HTTPException(status_code=403, detail="clave invalida")
     if proveedor is None:
         raise HTTPException(status_code=503, detail="proveedor no configurado")
-    enviados = await followup._ciclo_nudge(proveedor)
+    enviados = await followup._ciclo_nudge(ProveedorSinSofia(proveedor))
     return {"status": "ok", "recuperados": enviados}
 
 
@@ -848,6 +849,13 @@ async def _procesar_entrantes(request, tareas, prov, aplicar_horario):
 
         if msg.telefono in TELEFONOS_IGNORADOS:
             continue  # aviso automático (no es una clienta): no se contesta
+
+        # Números con los que Sofía no habla (la dueña): se guarda lo que escribe para que el
+        # equipo lo vea en la consola, pero Sofía no contesta ni la mete al seguimiento.
+        if es_sin_sofia(msg.telefono):
+            await guardar_mensaje(msg.telefono, "user", msg.texto)
+            logger.info(f"[sin Sofía] no se contesta: …{msg.telefono[-4:]}")
+            continue
 
         # La entrega es "al menos una vez": el mismo evento puede llegar dos veces
         evento_id = msg.contexto.get("evento_id") or msg.mensaje_id
